@@ -28,12 +28,6 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: try-auroraview/auroraview
-          ref: c3f4ba27d00fe8b64735c0da7708ede5ec54e3fd
-          path: .deps/core
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
           repository: try-auroraview/auroraview-3dsmax
           ref: 8caee1907a5d8d98c2591e3d7a4f4bd896eaa3f1
           path: .deps/max
@@ -42,10 +36,27 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install build "setuptools>=77.0.3" wheel packaging typing_extensions
+      - name: Verify and install the released AuroraView runtime
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            wheel=auroraview-0.5.17-cp38-abi3-win_amd64.whl
+            sha=ef80d46bc25866fbbe959d2ae3e894cfcaad9c6b4c5878636dda80ab76aeb2b2
+          else
+            wheel=auroraview-0.5.17-cp38-abi3-linux_x86_64.whl
+            sha=2651ea818f7cf0dd3d90de7eb01024a232b02f8e175aa7fbb26f04387b8d1ece
+          fi
+          gh release download auroraview-v0.5.17 -R try-auroraview/auroraview -p "$wheel" -D "$RUNNER_TEMP"
+          python -c "from pathlib import Path;import hashlib,sys;assert hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() == sys.argv[2]" "$RUNNER_TEMP/$wheel" "$sha"
+          python -m pip install --no-deps --no-index "$RUNNER_TEMP/$wheel"
+          python -c "import auroraview; assert auroraview.__version__ == '0.5.17', auroraview.__version__"
       - name: Run no-SDK contracts
         shell: bash
         run: |
-          python -c "import os,sys,subprocess; env=dict(os.environ, PYTHONPATH=os.pathsep.join(map(os.path.abspath, ['src', '.deps/host/src', '.deps/core/python', '.deps/max/src']))); subprocess.run([sys.executable,'-m','unittest','discover','-s','tests','-v'],env=env,check=True)"
+          python -c "import os,sys,subprocess; env=dict(os.environ, PYTHONPATH=os.pathsep.join(map(os.path.abspath, ['src', '.deps/host/src', '.deps/max/src']))); subprocess.run([sys.executable,'-m','unittest','discover','-s','tests','-v'],env=env,check=True)"
       - run: python -m build
       - name: Confirm wheel imports without loading an editor
         shell: bash
