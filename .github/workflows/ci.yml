@@ -36,6 +36,11 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install build "setuptools>=77.0.3" wheel packaging typing_extensions
+      - name: Supply the Linux WebKit runtime linked by the Core wheel
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libwebkit2gtk-4.1-0
       - name: Verify and install the released AuroraView runtime
         shell: bash
         env:
@@ -52,7 +57,7 @@ jobs:
           gh release download auroraview-v0.5.17 -R try-auroraview/auroraview -p "$wheel" -D "$RUNNER_TEMP"
           python -c "from pathlib import Path;import hashlib,sys;assert hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() == sys.argv[2]" "$RUNNER_TEMP/$wheel" "$sha"
           python -m pip install --no-deps --no-index "$RUNNER_TEMP/$wheel"
-          python -c "import auroraview; assert auroraview.__version__ == '0.5.17', auroraview.__version__"
+          python -c "import auroraview._core, auroraview; assert auroraview.__version__ == '0.5.17', auroraview.__version__"
       - name: Run no-SDK contracts
         shell: bash
         run: |
