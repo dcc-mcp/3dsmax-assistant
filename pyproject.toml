@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "3dsmax-assistant"
+version = "0.1.0"
+description = "DCC Buddy native macro and Qt dock for 3ds Max"
+readme = "README.md"
+requires-python = ">=3.7"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["dcc-assistant-host==0.1.0", "auroraview-3dsmax==0.1.0"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+packages = ["max_assistant"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+max_assistant = ["3dsmax/DccMcpAssistant.mcr"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py37"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
