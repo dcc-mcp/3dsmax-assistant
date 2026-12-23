@@ -11,9 +11,9 @@ window, loads no host SDK and starts no service.
   containing the verified web bundle. The shared host owns the web assets,
   bridge, session transport and initial sizing.
 - The native dependency is
-  [`auroraview-3dsmax==0.1.0`](https://github.com/try-auroraview/auroraview-3dsmax).
+  [`auroraview-3dsmax==0.1.2`](https://github.com/try-auroraview/auroraview-3dsmax).
   It supplies the dock, UI thread checks, window handle, shortcut handoff
-  and `create_frontend` factory. It requires `auroraview[qt]>=0.5.11,<0.6.0`.
+  and `create_frontend` factory. It requires `auroraview[qt]>=0.5.22,<0.6.0`.
   Supply the approved Core wheel, QtPy, their dependencies, and WebView2.
   Use the PySide binding shipped with Max. Python 3.7 also needs
   `typing-extensions`.
