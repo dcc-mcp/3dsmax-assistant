@@ -10,7 +10,7 @@ readme = "README.md"
 requires-python = ">=3.7"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
-dependencies = ["dcc-assistant-host==0.1.0", "auroraview-3dsmax==0.1.0"]
+dependencies = ["dcc-assistant-host==0.1.0", "auroraview-3dsmax==0.1.2"]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
